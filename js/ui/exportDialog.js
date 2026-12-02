@@ -166,6 +166,10 @@
     };
     const vComp = mk('Vary composition (layout, gradient points, splatter placement)', true);
     const vPal = mk('Vary palette (unlocked colors only)', false, 'Locked colors stay fixed in every variation');
+    const hasSpray = base.splatters.some((s) => s.visible);
+    const vSpray = mk('Include spray layers', hasSpray, 'Off: variations are gradient + grain only (spray layers are kept but hidden)');
+    vSpray.box.disabled = !hasSpray;
+    if (!hasSpray) vSpray.el.style.opacity = '0.45';
     /* How varied palettes look: default keeps the current colors' lightness and saturation. */
     const moodSel = h('select', {}, Object.entries(GS.palette.MOODS).map(([k, m]) => h('option', { value: k, text: m.label })));
     moodSel.value = 'match';
@@ -195,7 +199,7 @@
     const body = h('div', {}, [
       h('p', { class: 'hint', text: 'Generate variations that share the canvas size, palette and look. Locked colors and locked spray layers stay identical in every variation.' }),
       h('div', { class: 'row' }, [h('span', { class: 'lbl', text: 'Number of variations' }), count]),
-      vComp.el, vPal.el, palOpts,
+      vComp.el, vPal.el, palOpts, vSpray.el,
       h('div', { class: 'btn-row' }, [button('Generate', generate, { icon: 'dice', cls: 'primary' })]),
       msg, grid,
       h('details', { class: 'sub' }, [h('summary', { text: 'Export settings for “Export all”' }), formatRow(p), layerChecks(p), folderCheck(p)]),
@@ -204,14 +208,39 @@
     exportAll.disabled = true;
     const m = GS.dialogs.modal('Batch variations', body, { wide: true, footer: [button('Close', () => m.close()), exportAll], note: 'Click a thumbnail to open it in the editor.' });
 
+    /* Spray toggle applies to existing variations without re-rolling them. */
+    const finalComp = (v) => {
+      if (vSpray.box.checked) return v;
+      const c = JSON.parse(JSON.stringify(v));
+      c.splatters.forEach((s) => (s.visible = false));
+      return c;
+    };
+    let thumbR = null;
+    const thumbSize = () => {
+      const tw = 384;
+      return [tw, Math.max(1, Math.round((tw * base.canvas.height) / base.canvas.width))];
+    };
+    function renderGrid() {
+      const [tw, th] = thumbSize();
+      thumbR = thumbR || new GS.Renderer({ cache: false });
+      grid.innerHTML = '';
+      st.variations.forEach((v, i) => {
+        const c = thumbR.renderToCanvas(finalComp(v), null, tw, th);
+        const item = h('div', { class: 'batch-item', title: 'Open in editor' }, [c, h('span', { class: 'tag', text: '#' + (i + 1) })]);
+        item.addEventListener('click', () => {
+          store.load(finalComp(v));
+          GS.ui.toast('Variation #' + (i + 1) + ' loaded (Ctrl+Z to go back)');
+          m.close();
+        });
+        grid.appendChild(item);
+      });
+    }
+    vSpray.box.addEventListener('change', () => st.variations.length && renderGrid());
+
     function generate() {
       const n = Math.max(1, Math.min(48, Math.round(+count.value) || 8));
       const r = GS.random.rng(GS.random.newSeed());
-      const thumbR = new GS.Renderer({ cache: false });
       st.variations = [];
-      grid.innerHTML = '';
-      const tw = 384;
-      const th = Math.max(1, Math.round((tw * base.canvas.height) / base.canvas.width));
       for (let i = 0; i < n; i++) {
         const v = JSON.parse(JSON.stringify(base));
         if (vComp.box.checked) GS.randomize.randomizeComposition(v, r.seed());
@@ -220,15 +249,8 @@
           GS.randomize.randomizePalette(v, r.seed(), { mood: moodSel.value, style: styleSel.value || undefined, intensity: +intensity.value });
         }
         st.variations.push(v);
-        const c = thumbR.renderToCanvas(v, null, tw, th);
-        const item = h('div', { class: 'batch-item', title: 'Open in editor' }, [c, h('span', { class: 'tag', text: '#' + (i + 1) })]);
-        item.addEventListener('click', () => {
-          store.load(v);
-          GS.ui.toast('Variation #' + (i + 1) + ' loaded (Ctrl+Z to go back)');
-          m.close();
-        });
-        grid.appendChild(item);
       }
+      renderGrid();
       exportAll.disabled = false;
       msg.textContent = n + ' variations. Export renders each one at ' + base.canvas.width + ' × ' + base.canvas.height + ' px.';
     }
@@ -249,7 +271,7 @@
         for (let i = 0; i < st.variations.length; i++) {
           const tag = 'v' + String(i + 1).padStart(2, '0');
           msg.textContent = `Rendering variation ${i + 1} of ${st.variations.length}…`;
-          const files = await renderFiles(st.variations[i], p, `${p.prefix}_${tag}`);
+          const files = await renderFiles(finalComp(st.variations[i]), p, `${p.prefix}_${tag}`);
           files.forEach((f) => all.push(f));
         }
         msg.textContent = 'Saving…';

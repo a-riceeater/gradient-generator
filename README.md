@@ -86,7 +86,8 @@ Stacking the gradient, spray and grain files in Resolve reproduces the flattened
 each layer can be animated independently.
 
 **Batch** generates a set of variations that share the canvas, palette and look. Choose
-whether to vary the layout, the unlocked colors or both, click a thumbnail to open it in the
+whether to vary the layout, the unlocked colors or both (and whether to include the spray
+layers), click a thumbnail to open it in the
 editor, or export them all (one flat ZIP, files named `_v01`, `_v02`, …). Varied palettes
 default to **Match current colors**, which keeps the lightness and saturation of your palette
 while changing hues; pick another mood (muted, pastel, vibrant, …) or lower the color intensity

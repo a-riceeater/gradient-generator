@@ -278,6 +278,22 @@ async function main() {
     check('composition JSON round-trips', r8.same);
     check('invalid JSON is repaired', r8.badOk);
 
+    /* 9. Batch without spray layers */
+    const r9 = await cdp.eval(() => {
+      const s = GS.app.store;
+      const had = s.comp.splatters.filter((x) => x.visible).length;
+      GS.exportDialog.batch();
+      const box = [...document.querySelectorAll('.modal label.check')].find((l) => /spray/i.test(l.textContent)).querySelector('input');
+      box.checked = false;
+      box.dispatchEvent(new Event('change'));
+      document.querySelector('.modal .batch-item').click();
+      const shown = s.comp.splatters.filter((x) => x.visible).length;
+      s.undo();
+      document.querySelectorAll('.modal-back').forEach((m) => m.remove());
+      return { had, shown, kept: s.comp.splatters.length };
+    });
+    check('batch can leave out spray layers', r9.had > 0 && r9.shown === 0 && r9.kept > 0, JSON.stringify(r9));
+
     await cdp.eval(() => {
       GS.app.store.select('splatter', GS.app.store.comp.splatters[0].id);
       GS.app.canvas.draw();
