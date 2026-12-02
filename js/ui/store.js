@@ -48,9 +48,11 @@
       fn(this.comp);
       this.validateSelection();
       this.emit(o);
-      if (!o.noHistory) {
+      if (o.immediate) {
+        this.commit();
+      } else if (!o.noHistory) {
         clearTimeout(this.timer);
-        this.timer = setTimeout(() => this.commit(), o.immediate ? 0 : 450);
+        this.timer = setTimeout(() => this.commit(), 450);
       }
       this.persistSoon();
     }
