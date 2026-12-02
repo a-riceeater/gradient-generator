@@ -100,14 +100,17 @@
   function drawBlobs(ctx, sp, g, r, lobe, ext, pPx) {
     const R = g.R;
     const n = Math.round(sp.blobs * 22 * (0.6 + sp.scatter * 0.6));
-    ctx.beginPath();
+    /* Separate paths per shape kind so overlapping shapes never cancel out. */
+    const blobs = new Path2D();
+    const tails = new Path2D();
+    const sats = new Path2D();
     for (let i = 0; i < n; i++) {
       const th = r.range(0, TAU);
       const t = r.range(0.8, ext * 1.02);
       const rb = 1 + sp.irregularity * 0.6 * lobe(th / TAU);
       const [x, y] = toWorld(g, sp, Math.cos(th) * t * rb * R, Math.sin(th) * t * rb * R);
       const rad = R * r.range(0.01, 0.045) * (0.6 + sp.blobs) * (t < 1.1 ? 1.3 : 1);
-      blobPath(ctx, x, y, rad, r);
+      blobPath(blobs, x, y, rad, r);
       /* Radial streak: the tear-drop tail that splashes leave. */
       if (r.chance(0.55)) {
         const len = rad * r.range(1.8, 4.5);
@@ -115,21 +118,23 @@
         const ux = Math.cos(ang);
         const uy = Math.sin(ang);
         const wv = rad * 0.55;
-        ctx.moveTo(x - uy * wv, y + ux * wv);
-        ctx.quadraticCurveTo(x + ux * len * 0.6 - uy * wv * 0.3, y + uy * len * 0.6 + ux * wv * 0.3, x + ux * len, y + uy * len);
-        ctx.quadraticCurveTo(x + ux * len * 0.6 + uy * wv * 0.3, y + uy * len * 0.6 - ux * wv * 0.3, x + uy * wv, y - ux * wv);
-        ctx.closePath();
+        tails.moveTo(x - uy * wv, y + ux * wv);
+        tails.quadraticCurveTo(x + ux * len * 0.6 - uy * wv * 0.3, y + uy * len * 0.6 + ux * wv * 0.3, x + ux * len, y + uy * len);
+        tails.quadraticCurveTo(x + ux * len * 0.6 + uy * wv * 0.3, y + uy * len * 0.6 - ux * wv * 0.3, x + uy * wv, y - ux * wv);
+        tails.closePath();
       }
-      const sats = r.int(2, 6);
-      for (let k = 0; k < sats; k++) {
+      const satCount = r.int(2, 6);
+      for (let k = 0; k < satCount; k++) {
         const d = rad * r.range(1.5, 4);
         const a = r.range(0, TAU);
         const sr = Math.max(pPx * 0.6, rad * r.range(0.08, 0.25));
-        ctx.moveTo(x + Math.cos(a) * d + sr, y + Math.sin(a) * d);
-        ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, sr, 0, TAU);
+        sats.moveTo(x + Math.cos(a) * d + sr, y + Math.sin(a) * d);
+        sats.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, sr, 0, TAU);
       }
     }
-    ctx.fill();
+    ctx.fill(blobs);
+    ctx.fill(tails);
+    ctx.fill(sats);
   }
 
   function drawDrips(ctx, sp, g, r, lobe) {
