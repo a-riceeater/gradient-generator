@@ -133,6 +133,7 @@ void main() {
 precision highp float;
 uniform vec2 u_res;
 uniform vec2 u_origin;
+uniform float u_pxScale;
 uniform float u_R;
 uniform float u_rot;
 uniform vec2 u_stretch;
@@ -146,7 +147,7 @@ uniform vec3 u_color;
 out vec4 outColor;
 //NOISE
 void main() {
-  vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) + u_origin;
+  vec2 px = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / u_pxScale + u_origin;
   float cr = cos(u_rot);
   float sr = sin(u_rot);
   vec2 v = vec2(cr * px.x + sr * px.y, -sr * px.x + cr * px.y) / u_stretch;
