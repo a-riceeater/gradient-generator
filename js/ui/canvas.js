@@ -100,8 +100,6 @@
       const sp = this.store.selectedSplatter();
       if (sp && sp.visible) {
         const g = GS.splatter.geometry(sp, w, h);
-        const bw = g.boxW;
-        const bh = g.boxH;
         const tr = `translate(${g.cx} ${g.cy}) rotate(${sp.rotation})`;
         const lw = Math.max(12, (g.R * sp.stretchX) * 1.15);
         const lh = Math.max(12, (g.R * sp.stretchY) * 1.15);
@@ -115,8 +113,6 @@
         });
         out.push(`<circle class="h-shadow" r="9"/><circle class="h-cross" r="9"/><path class="h-cross" d="M-14 0H14M0 -14V14"/>`);
         out.push('</g>');
-        void bw;
-        void bh;
       } else if (this.store.sel.kind === 'gradient') {
         const gr = comp.gradient;
         if (gr.type === 'mesh') {
