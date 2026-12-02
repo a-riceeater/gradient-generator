@@ -63,6 +63,7 @@
 
   function defaultGradient() {
     return {
+      visible: true,
       type: 'mesh',
       angle: 35,
       cx: 0.5,

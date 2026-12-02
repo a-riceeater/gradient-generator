@@ -22,7 +22,7 @@
     }
 
     gradient(comp, W, H) {
-      const g = comp.gradient;
+      const g = Object.assign({}, comp.gradient, { visible: true });
       const key = JSON.stringify([g, W, H]);
       if (this.caching && this.cache.gradient && this.cache.gradient.key === key) return this.cache.gradient.canvas;
       const stops = g.type === 'mesh' ? g.stops.slice() : g.stops.slice().sort((a, b) => a.pos - b.pos);
@@ -83,8 +83,6 @@
     /* Position-independent cache key: dragging a splatter only moves its sprite. */
     splatter(sp, W, H, clip) {
       const shape = Object.assign({}, sp, { x: 0, y: 0, name: '', visible: true, locked: false });
-      const fracX = sp.x * W - Math.floor(sp.x * W);
-      const fracY = sp.y * H - Math.floor(sp.y * H);
       const key = JSON.stringify([shape, W, H]);
       const hit = this.caching ? this.cache.splat.get(sp.id) : null;
       if (hit && hit.key === key) {
@@ -94,7 +92,7 @@
       const sprite = GS.splatter.render(this.glc, sp, W, H, { clip, maxSide: this.maxSprite || undefined });
       if (sprite && this.caching) {
         const g = GS.splatter.geometry(sp, W, H);
-        this.cache.splat.set(sp.id, { key, sprite, dx: sprite.x - g.cx, dy: sprite.y - g.cy, frac: [fracX, fracY] });
+        this.cache.splat.set(sp.id, { key, sprite, dx: sprite.x - g.cx, dy: sprite.y - g.cy });
       }
       return sprite;
     }
@@ -108,7 +106,7 @@
     draw(ctx, comp, W, H, include) {
       const inc = include || { gradient: true, splatters: true, grain: true };
       ctx.clearRect(0, 0, W, H);
-      if (inc.gradient) ctx.drawImage(this.gradient(comp, W, H), 0, 0);
+      if (inc.gradient && (comp.gradient.visible !== false || inc.forceGradient)) ctx.drawImage(this.gradient(comp, W, H), 0, 0);
       const clip = this.caching ? null : { x0: 0, y0: 0, x1: W, y1: H };
       comp.splatters.forEach((sp) => {
         if (!sp.visible || !inc.splatters) return;
