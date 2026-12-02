@@ -12,7 +12,8 @@ exported at full resolution as a flattened image or as separate transparent laye
   the GPU with dithering, so there is no visible banding.
 - **Palettes**: pick or paste HEX colors, lock the ones you like, or generate cohesive palettes
   in OKLCH: analogous, complementary, split-complementary, triadic, tetradic or monochromatic,
-  in vibrant, retro, pastel, muted, warm, cool, dark or neon moods. Saturation and brightness
+  in vibrant, retro, pastel, muted, warm, cool, dark or neon moods, or matching the lightness
+and saturation of your current colors. Saturation and brightness
   apply live. **Extract from image** clusters an image's colors (k-means in OKLab), shows
   dominant and complementary swatches to choose and tweak, or builds a harmonized palette
   inspired by the image.
@@ -86,7 +87,10 @@ each layer can be animated independently.
 
 **Batch** generates a set of variations that share the canvas, palette and look. Choose
 whether to vary the layout, the unlocked colors or both, click a thumbnail to open it in the
-editor, or export them all (each in its own folder inside the ZIP).
+editor, or export them all (one flat ZIP, files named `_v01`, `_v02`, …). Varied palettes
+default to **Match current colors**, which keeps the lightness and saturation of your palette
+while changing hues; pick another mood (muted, pastel, vibrant, …) or lower the color intensity
+for calmer results.
 
 ## Project layout
 

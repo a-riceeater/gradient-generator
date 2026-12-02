@@ -166,12 +166,36 @@
     };
     const vComp = mk('Vary composition (layout, gradient points, splatter placement)', true);
     const vPal = mk('Vary palette (unlocked colors only)', false, 'Locked colors stay fixed in every variation');
+    /* How varied palettes look: default keeps the current colors' lightness and saturation. */
+    const moodSel = h('select', {}, Object.entries(GS.palette.MOODS).map(([k, m]) => h('option', { value: k, text: m.label })));
+    moodSel.value = 'match';
+    const styleSel = h('select', {}, [h('option', { value: '', text: 'Same as palette (' + (GS.palette.STYLES[base.palette.style] ? GS.palette.STYLES[base.palette.style].label : 'Surprise me') + ')' })]
+      .concat([['auto', 'Surprise me']].concat(Object.entries(GS.palette.STYLES).map(([k, v]) => [k, v.label])).map(([k, l]) => h('option', { value: k, text: l }))));
+    const intensity = h('input', { type: 'range', min: 0.3, max: 1.5, step: 0.05, value: 1 });
+    const intensityVal = h('span', { class: 'hint', style: { width: '44px', textAlign: 'right' } });
+    const paintIntensity = () => {
+      intensityVal.textContent = Math.round(+intensity.value * 100) + '%';
+      intensity.style.setProperty('--p', ((+intensity.value - 0.3) / 1.2) * 100 + '%');
+    };
+    intensity.addEventListener('input', paintIntensity);
+    paintIntensity();
+    const palOpts = h('div', { style: { marginLeft: '23px' } }, [
+      h('div', { class: 'row' }, [h('span', { class: 'lbl', text: 'Color mood' }), moodSel]),
+      h('div', { class: 'row' }, [h('span', { class: 'lbl', text: 'Harmony' }), styleSel]),
+      h('div', { class: 'row' }, [h('span', { class: 'lbl', text: 'Color intensity' }), intensity, intensityVal]),
+    ]);
+    const syncPalOpts = () => {
+      [moodSel, styleSel, intensity].forEach((el) => (el.disabled = !vPal.box.checked));
+      palOpts.style.opacity = vPal.box.checked ? '1' : '0.45';
+    };
+    vPal.box.addEventListener('change', syncPalOpts);
+    syncPalOpts();
     const grid = h('div', { class: 'batch-grid' });
     const msg = h('div', { class: 'hint' });
     const body = h('div', {}, [
       h('p', { class: 'hint', text: 'Generate variations that share the canvas size, palette and look. Locked colors and locked spray layers stay identical in every variation.' }),
       h('div', { class: 'row' }, [h('span', { class: 'lbl', text: 'Number of variations' }), count]),
-      vComp.el, vPal.el,
+      vComp.el, vPal.el, palOpts,
       h('div', { class: 'btn-row' }, [button('Generate', generate, { icon: 'dice', cls: 'primary' })]),
       msg, grid,
       h('details', { class: 'sub' }, [h('summary', { text: 'Export settings for “Export all”' }), formatRow(p), layerChecks(p), folderCheck(p)]),
@@ -192,7 +216,9 @@
         const v = JSON.parse(JSON.stringify(base));
         if (vComp.box.checked) GS.randomize.randomizeComposition(v, r.seed());
         else v.grain.seed = r.seed();
-        if (vPal.box.checked) GS.randomize.randomizePalette(v, r.seed());
+        if (vPal.box.checked) {
+          GS.randomize.randomizePalette(v, r.seed(), { mood: moodSel.value, style: styleSel.value || undefined, intensity: +intensity.value });
+        }
         st.variations.push(v);
         const c = thumbR.renderToCanvas(v, null, tw, th);
         const item = h('div', { class: 'batch-item', title: 'Open in editor' }, [c, h('span', { class: 'tag', text: '#' + (i + 1) })]);
@@ -224,7 +250,7 @@
           const tag = 'v' + String(i + 1).padStart(2, '0');
           msg.textContent = `Rendering variation ${i + 1} of ${st.variations.length}…`;
           const files = await renderFiles(st.variations[i], p, `${p.prefix}_${tag}`);
-          files.forEach((f) => all.push({ name: `${tag}/${f.name}`, blob: f.blob }));
+          files.forEach((f) => all.push(f));
         }
         msg.textContent = 'Saving…';
         await E.save(all, `${p.prefix}_batch_${stamp}.zip`, folder);
