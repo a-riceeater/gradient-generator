@@ -171,7 +171,7 @@
     moodSel.value = 'match';
     const styleSel = h('select', {}, [h('option', { value: '', text: 'Same as palette (' + (GS.palette.STYLES[base.palette.style] ? GS.palette.STYLES[base.palette.style].label : 'Surprise me') + ')' })]
       .concat([['auto', 'Surprise me']].concat(Object.entries(GS.palette.STYLES).map(([k, v]) => [k, v.label])).map(([k, l]) => h('option', { value: k, text: l }))));
-    const intensity = h('input', { type: 'range', min: 0.3, max: 1.5, step: 0.05, value: 1 });
+    const intensity = h('input', { type: 'range', min: 0.3, max: 1.5, step: 0.05, value: 1, style: { flex: '1.3' } });
     const intensityVal = h('span', { class: 'hint', style: { width: '44px', textAlign: 'right' } });
     const paintIntensity = () => {
       intensityVal.textContent = Math.round(+intensity.value * 100) + '%';

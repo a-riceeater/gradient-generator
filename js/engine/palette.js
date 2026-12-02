@@ -184,7 +184,7 @@
     let cHi = 0.22;
     if (o.mood) {
       const Cr = moodRanges(o.mood, paletteHexes, o.saturation, o.brightness).C;
-      cHi = Math.min(0.22, Math.max(0.06, Cr[1] * 1.25 + 0.02)) * (o.intensity == null ? 1 : o.intensity);
+      cHi = Math.min(0.22, Math.max(0.06, Cr[1] * 1.15 + 0.01)) * (o.intensity == null ? 1 : o.intensity);
     }
     const muted = cHi < 0.13;
     const cands = offsets.map((off) => {

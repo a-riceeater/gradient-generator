@@ -302,7 +302,13 @@ async function main() {
       };
       await snap('linear', "GS.app.store.update((c) => (c.gradient.type = 'linear')); GS.app.store.select('gradient');");
       await snap('export', 'GS.exportDialog.open()');
-      await snap('batch', 'GS.exportDialog.batch()');
+      await snap('batch', `(() => {
+        GS.app.applyColors(['#97581d', '#1d4a4e', '#c98a3a', '#7fa89c', '#2e6b6b']);
+        GS.exportDialog.batch();
+        const box = [...document.querySelectorAll('.modal input[type=checkbox]')][1];
+        box.checked = true; box.dispatchEvent(new Event('change'));
+        [...document.querySelectorAll('.modal .btn')].find((b) => b.textContent === 'Generate').click();
+      })()`);
       await snap('presets', "document.querySelectorAll('#topbar .btn')[5].click()");
       await snap('extract', `(async () => {
         const c = document.createElement('canvas'); c.width = 400; c.height = 260;

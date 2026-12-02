@@ -136,6 +136,22 @@ test('normalize repairs bad input and keeps good input', () => {
   assert(bad.splatters[0].opacity === 1 && bad.splatters[0].seed === 3);
 });
 
+test('match mood keeps a muted palette muted (colors and accents)', () => {
+  const earthy = ['#97581d', '#1d4a4e', '#c98a3a', '#7fa89c', '#2e6b6b'];
+  const maxC = (list) => Math.max.apply(null, list.map((c) => GS.color.hexToOklch(c)[1]));
+  for (let seed = 1; seed < 30; seed++) {
+    const p = GS.palette.generate({ count: 5, style: 'auto', mood: 'match', reference: earthy, seed });
+    assert(maxC(p.colors) <= maxC(earthy) * 1.15 + 0.01, 'too saturated: ' + p.colors.join());
+    const vivid = GS.palette.generate({ count: 5, style: 'auto', mood: 'vibrant', seed });
+    assert(maxC(vivid.colors) > maxC(p.colors), 'vibrant should be more saturated');
+    const acc = GS.palette.accentFor(earthy, seed, '#1d4a4e', { mood: 'match' });
+    assert(GS.color.hexToOklch(acc)[1] <= 0.16, 'accent too saturated: ' + acc);
+  }
+  const low = GS.palette.generate({ count: 5, mood: 'vibrant', seed: 4, intensity: 0.4 });
+  const full = GS.palette.generate({ count: 5, mood: 'vibrant', seed: 4 });
+  assert(maxC(low.colors) < maxC(full.colors) * 0.6, 'intensity should scale chroma');
+});
+
 test('all built-in presets normalize', () => {
   GS.randomize.BUILTIN.forEach((p) => {
     const c = GS.state.normalize(p.comp);
