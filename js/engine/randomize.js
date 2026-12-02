@@ -81,9 +81,12 @@
     const locked = stops.filter((s) => s.locked);
     if (locked.length === stops.length && !o.accentsOnly) return comp;
     const baseHue = locked.length ? C.hexToOklch(locked[0].color)[2] : undefined;
+    /* opts.mood / opts.style / opts.intensity override the palette settings (batch). */
+    const mood = o.mood || pal.mood;
     const gen = P.generate({
-      count: stops.length, style: pal.style, mood: pal.mood, saturation: pal.saturation,
-      brightness: pal.brightness, seed: r.seed(), baseHue,
+      count: stops.length, style: o.style || pal.style, mood, saturation: pal.saturation,
+      brightness: pal.brightness, seed: r.seed(), baseHue, intensity: o.intensity,
+      reference: stops.map((s) => s.color),
     }).colors;
     locked.forEach((s) => {
       let bi = 0;
@@ -100,19 +103,21 @@
     stops.forEach((s) => {
       if (!s.locked) s.color = gen.shift() || s.color;
     });
-    if (pal.autoAccent) applyAccents(comp, r.seed(), o.sampleBg);
+    if (pal.autoAccent) applyAccents(comp, r.seed(), o.sampleBg, { mood, intensity: o.intensity });
     return comp;
   }
 
-  function applyAccents(comp, seed, sampleBg) {
+  function applyAccents(comp, seed, sampleBg, opts) {
     const r = GS.random.rng(seed);
     const hexes = comp.gradient.stops.map((s) => s.color);
+    const pal = comp.palette;
+    const accentOpts = Object.assign({ mood: pal.mood, saturation: pal.saturation, brightness: pal.brightness }, opts);
     const first = GS.random.rng(seed).seed();
     comp.splatters.forEach((s, i) => {
       if (s.locked) return;
       const bg = sampleBg ? sampleBg(s.x, s.y) : null;
       /* Share one accent across layers most of the time for a cohesive look. */
-      s.color = P.accentFor(hexes, i === 0 || r.chance(0.6) ? first : r.seed(), bg);
+      s.color = P.accentFor(hexes, i === 0 || r.chance(0.6) ? first : r.seed(), bg, accentOpts);
     });
   }
 

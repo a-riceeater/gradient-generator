@@ -112,22 +112,15 @@
     return { dominant, complements };
   }
 
-  function percentile(sorted, p) {
-    if (!sorted.length) return 0;
-    return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))];
-  }
-
   /* A new palette in the image's spirit: its dominant hue, lightness and chroma ranges. */
   function harmonize(swatches, opts) {
     const o = opts || {};
     const lchs = swatches.map((s) => C.hexToOklch(s.hex));
     const chromatic = swatches.filter((s, i) => lchs[i][1] > 0.035);
     const baseHue = chromatic.length ? C.hexToOklch(chromatic[0].hex)[2] : undefined;
-    const Ls = lchs.map((l) => l[0]).sort((a, b) => a - b);
-    const Cs = lchs.map((l) => l[1]).sort((a, b) => a - b);
-    const lRange = [Math.max(0.2, percentile(Ls, 0.15)), Math.min(0.95, Math.max(percentile(Ls, 0.9), percentile(Ls, 0.15) + 0.15))];
-    const cHi = Math.max(0.06, percentile(Cs, 0.9) * 1.1);
-    const cRange = [Math.max(0.02, cHi * 0.55), cHi];
+    const rng = GS.palette.rangesFrom(swatches.map((s) => s.hex));
+    const lRange = rng.L;
+    const cRange = [rng.C[0], Math.max(0.06, rng.C[1])];
     return GS.palette.generate({
       count: o.count || 4, style: o.style || 'analogous', seed: o.seed, baseHue, lRange, cRange,
       saturation: o.saturation, brightness: o.brightness,

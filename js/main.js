@@ -6,6 +6,10 @@
   const app = (GS.app = {});
 
   const sampleBg = (x, y) => app.canvas.sampleBg(x, y);
+  const accentOpts = () => {
+    const p = app.store.comp.palette;
+    return { mood: p.mood, saturation: p.saturation, brightness: p.brightness };
+  };
   const upd = (fn) => app.store.update(fn, { immediate: true });
 
   app.randomizePalette = () => {
@@ -37,7 +41,7 @@
       size: r.range(0.14, 0.28), rotation: Math.round(r.range(-60, 60)),
     });
     sp.color = comp.palette.autoAccent || !comp.splatters.length
-      ? GS.palette.accentFor(comp.gradient.stops.map((s) => s.color), sp.seed, sampleBg(p.x, p.y))
+      ? GS.palette.accentFor(comp.gradient.stops.map((s) => s.color), sp.seed, sampleBg(p.x, p.y), accentOpts())
       : comp.splatters[comp.splatters.length - 1].color;
     upd((c) => c.splatters.push(sp));
     app.store.select('splatter', sp.id);
@@ -80,7 +84,7 @@
     const comp = app.store.comp;
     const sp = comp.splatters.find((s) => s.id === id);
     if (!sp) return;
-    const hex = GS.palette.accentFor(comp.gradient.stops.map((s) => s.color), GS.random.newSeed(), sampleBg(sp.x, sp.y));
+    const hex = GS.palette.accentFor(comp.gradient.stops.map((s) => s.color), GS.random.newSeed(), sampleBg(sp.x, sp.y), accentOpts());
     upd((c) => (c.splatters.find((s) => s.id === id).color = hex));
   };
 

@@ -14,6 +14,8 @@
 
   /* L/C ranges per mood, optional preferred hue windows for the base hue. */
   const MOODS = {
+    /* Takes lightness and chroma from the current colors (fallback ranges below). */
+    match: { label: 'Match current colors', L: [0.45, 0.8], C: [0.05, 0.15], match: true },
     vibrant: { label: 'Vibrant', L: [0.6, 0.84], C: [0.16, 0.27] },
     retro: { label: 'Retro', L: [0.55, 0.86], C: [0.08, 0.16], hues: [[25, 95], [175, 215], [340, 375]] },
     pastel: { label: 'Pastel', L: [0.84, 0.94], C: [0.05, 0.11] },
@@ -39,6 +41,36 @@
   function adjustHex(hex, fromSat, fromBri, toSat, toBri) {
     const raw = unadjustLch(C.hexToOklch(hex), fromSat, fromBri);
     return C.oklchToHex(adjustLch(raw, toSat, toBri));
+  }
+
+  function percentile(sorted, p) {
+    if (!sorted.length) return 0;
+    return sorted[Math.min(sorted.length - 1, Math.max(0, Math.round(p * (sorted.length - 1))))];
+  }
+
+  /* Lightness and chroma ranges that describe a set of colors (minimum widths keep
+     repeated "match" generations from collapsing to one tone). sat/bri undo the
+     global adjustment so generate() does not apply it twice. */
+  function rangesFrom(hexes, sat, bri) {
+    const lchs = hexes.map((h) => unadjustLch(C.hexToOklch(h), sat, bri));
+    const Ls = lchs.map((l) => l[0]).sort((a, b) => a - b);
+    const Cs = lchs.map((l) => l[1]).sort((a, b) => a - b);
+    let l0 = percentile(Ls, 0.1);
+    let l1 = percentile(Ls, 0.9);
+    if (l1 - l0 < 0.22) {
+      const mid = (l0 + l1) / 2;
+      l0 = mid - 0.11;
+      l1 = mid + 0.11;
+    }
+    let c1 = Math.max(0.03, percentile(Cs, 0.85) * 1.05);
+    let c0 = Math.max(0.01, Math.min(percentile(Cs, 0.25), c1 - 0.03));
+    return { L: [Math.max(0.12, l0), Math.min(0.96, l1)], C: [c0, c1] };
+  }
+
+  function moodRanges(moodKey, reference, sat, bri) {
+    const mood = MOODS[moodKey] || MOODS.vibrant;
+    if (mood.match && reference && reference.length) return rangesFrom(reference, sat, bri);
+    return { L: mood.L, C: mood.C };
   }
 
   function pickBaseHue(r, mood) {
@@ -75,7 +107,8 @@
 
   /*
    * Generate `count` colors. opts: { style, mood, saturation, brightness, seed, baseHue,
-   * lRange, cRange } (lRange/cRange override the mood, used by image harmonization).
+   * lRange, cRange, reference, intensity }. lRange/cRange override the mood; reference
+   * (hex list) feeds the "match" mood; intensity is an extra chroma multiplier.
    */
   function generate(opts) {
     const r = GS.random.rng(opts.seed || GS.random.newSeed());
@@ -84,8 +117,10 @@
     if (styleKey === 'auto' || !STYLES[styleKey]) styleKey = r.pick(Object.keys(STYLES));
     const style = STYLES[styleKey];
     const mood = MOODS[opts.mood] || MOODS.vibrant;
-    const Lr = opts.lRange || mood.L;
-    const Cr = opts.cRange || mood.C;
+    const fromMood = moodRanges(opts.mood, opts.reference, opts.saturation, opts.brightness);
+    const Lr = opts.lRange || fromMood.L;
+    const k = opts.intensity == null ? 1 : opts.intensity;
+    const Cr = (opts.cRange || fromMood.C).map((c) => c * k);
     const base = opts.baseHue != null ? opts.baseHue : pickBaseHue(r, mood);
 
     let anchors = style.anchors.slice();
@@ -139,14 +174,22 @@
    * Pick an accent (splatter) color that stands out against the palette, like cyan
    * spray over pink/orange or yellow over green/blue. bgHex is the color under the spray.
    */
-  function accentFor(paletteHexes, seed, bgHex) {
+  function accentFor(paletteHexes, seed, bgHex, opts) {
+    const o = opts || {};
     const r = GS.random.rng(seed || 1);
     const base = meanHue(paletteHexes.length ? paletteHexes : ['#808080']);
     const bgL = C.hexToOklch(bgHex || paletteHexes[0] || '#808080')[0];
     const offsets = [180, 150, 210, 120, 240, 100, 260];
+    /* Accent chroma follows the mood: punchy for vibrant palettes, restrained for muted. */
+    let cHi = 0.22;
+    if (o.mood) {
+      const Cr = moodRanges(o.mood, paletteHexes, o.saturation, o.brightness).C;
+      cHi = Math.min(0.22, Math.max(0.06, Cr[1] * 1.25 + 0.02)) * (o.intensity == null ? 1 : o.intensity);
+    }
+    const muted = cHi < 0.13;
     const cands = offsets.map((off) => {
-      const L = bgL > 0.88 ? r.range(0.42, 0.6) : r.range(0.8, 0.92);
-      const hex = C.oklchToHex([L, r.range(0.15, 0.22), (base + off + r.range(-10, 10)) % 360]);
+      const L = bgL > 0.88 ? r.range(0.42, 0.6) : muted ? r.range(0.72, 0.86) : r.range(0.8, 0.92);
+      const hex = C.oklchToHex([L, r.range(cHi * 0.7, cHi), (base + off + r.range(-10, 10)) % 360]);
       const score = Math.min.apply(null, paletteHexes.map((p) => C.deltaE(p, hex)).concat([1]));
       return { hex, score: score + r.range(0, 0.04) };
     });
@@ -154,5 +197,5 @@
     return cands[r.int(0, 1)].hex;
   }
 
-  GS.palette = { STYLES, MOODS, generate, adjustLch, unadjustLch, adjustHex, orderForGradient, meanHue, accentFor };
+  GS.palette = { STYLES, MOODS, rangesFrom, moodRanges, generate, adjustLch, unadjustLch, adjustHex, orderForGradient, meanHue, accentFor };
 })(window.GS = window.GS || {});
