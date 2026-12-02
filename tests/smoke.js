@@ -288,6 +288,31 @@ async function main() {
       fs.writeFileSync(shot, Buffer.from(img.data, 'base64'));
       console.log('screenshot: ' + shot);
     }
+    const shotsIdx = process.argv.indexOf('--shots');
+    if (shotsIdx > 0) {
+      /* Screenshots of the main dialogs, for visual review. */
+      const dir = process.argv[shotsIdx + 1];
+      fs.mkdirSync(dir, { recursive: true });
+      const snap = async (name, js) => {
+        await cdp.eval(js);
+        await sleep(700);
+        const img = await cdp.send('Page.captureScreenshot', { format: 'png' });
+        fs.writeFileSync(path.join(dir, name + '.png'), Buffer.from(img.data, 'base64'));
+        await cdp.eval("document.querySelectorAll('.modal-back').forEach((m) => m.remove()); GS.ui.closeMenus();");
+      };
+      await snap('linear', "GS.app.store.update((c) => (c.gradient.type = 'linear')); GS.app.store.select('gradient');");
+      await snap('export', 'GS.exportDialog.open()');
+      await snap('batch', 'GS.exportDialog.batch()');
+      await snap('presets', "document.querySelectorAll('#topbar .btn')[5].click()");
+      await snap('extract', `(async () => {
+        const c = document.createElement('canvas'); c.width = 400; c.height = 260;
+        const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 400, 260);
+        g.addColorStop(0, '#0b3d5c'); g.addColorStop(0.5, '#e86a33'); g.addColorStop(1, '#f2d16b');
+        x.fillStyle = g; x.fillRect(0, 0, 400, 260); x.fillStyle = '#2a9d8f'; x.beginPath(); x.arc(120, 140, 70, 0, 7); x.fill();
+        GS.extractDialog.open(await new Promise((r) => c.toBlob(r)));
+      })()`);
+      console.log('screenshots in ' + dir);
+    }
     check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
     ws.close();
   } finally {

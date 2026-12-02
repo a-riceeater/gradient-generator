@@ -25,7 +25,7 @@
       const g = Object.assign({}, comp.gradient, { visible: true });
       const key = JSON.stringify([g, W, H]);
       if (this.caching && this.cache.gradient && this.cache.gradient.key === key) return this.cache.gradient.canvas;
-      const stops = g.type === 'mesh' ? g.stops.slice() : g.stops.slice().sort((a, b) => a.pos - b.pos);
+      const stops = g.type === 'mesh' || g.type === 'solid' ? g.stops.slice() : g.stops.slice().sort((a, b) => a.pos - b.pos);
       const n = Math.min(8, stops.length);
       const cols = new Float32Array(24);
       const pts = new Float32Array(24);

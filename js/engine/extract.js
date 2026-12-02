@@ -91,7 +91,7 @@
     const clusters = kmeans(labs, o.k || 9, o.seed);
     const merged = [];
     clusters.forEach((c) => {
-      const near = merged.find((m) => Math.sqrt(dist2(m.lab, c.lab)) < 0.045);
+      const near = merged.find((m) => Math.sqrt(dist2(m.lab, c.lab)) < 0.06);
       if (near) near.weight += c.weight;
       else merged.push({ lab: c.lab, weight: c.weight });
     });

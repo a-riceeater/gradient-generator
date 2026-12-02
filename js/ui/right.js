@@ -76,6 +76,11 @@
     renderLayers(list) {
       const store = this.store;
       const comp = store.comp;
+      /* Only rebuild when something visible changed, so clicks and double-clicks survive. */
+      const sig = JSON.stringify([store.sel, comp.splatters.map((s) => [s.id, s.name, s.color, s.visible, s.locked]),
+        comp.grain.enabled, comp.gradient.visible, comp.gradient.stops.map((s) => [s.color, s.pos])]);
+      if (list.dataset.sig === sig) return;
+      list.dataset.sig = sig;
       list.innerHTML = '';
       const rows = comp.splatters.slice().reverse();
       rows.forEach((sp) => {

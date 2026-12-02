@@ -69,6 +69,8 @@
       }
       if (type !== 'solid' && type !== 'mesh') {
         sec.appendChild(h('p', { class: 'hint', text: 'Drag the handles on the canvas to move the center or change ' + (type === 'linear' ? 'direction and length.' : 'the radius.') }));
+      } else if (type === 'solid') {
+        sec.appendChild(h('p', { class: 'hint', text: 'Solid fills the canvas with the first palette color; grain and splatters still apply.' }));
       } else if (type === 'mesh') {
         sec.appendChild(h('p', { class: 'hint', text: 'Each color is a point on the canvas: drag points to reposition, double-click empty space to add one.' }));
       }
@@ -119,6 +121,9 @@
 
     renderSwatches(el) {
       const store = this.store;
+      const sig = JSON.stringify([store.selStop, this.g.stops.map((s) => [s.id, s.color, s.locked])]);
+      if (el.dataset.sig === sig) return;
+      el.dataset.sig = sig;
       el.innerHTML = '';
       this.g.stops.forEach((s) => {
         const sw = h('div', {
