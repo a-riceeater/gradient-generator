@@ -36,7 +36,7 @@
 
   const SPLATTER_PRESETS = {
     soft: { label: 'Soft aerosol spray', density: 0.55, particleSize: 1, softness: 0.85, scatter: 0.5, irregularity: 0.35, drips: 0, blobs: 0 },
-    dense: { label: 'Dense spray paint', density: 0.92, particleSize: 1.3, softness: 0.4, scatter: 0.3, irregularity: 0.3, drips: 0, blobs: 0.05 },
+    dense: { label: 'Dense spray paint', density: 0.92, particleSize: 1.3, softness: 0.4, scatter: 0.3, irregularity: 0.5, drips: 0, blobs: 0.05 },
     rough: { label: 'Rough paint splatter', density: 0.75, particleSize: 2.4, softness: 0.25, scatter: 0.85, irregularity: 0.8, drips: 0, blobs: 0.85 },
     fine: { label: 'Fine scattered particles', density: 0.3, particleSize: 0.8, softness: 0.95, scatter: 1, irregularity: 0.5, drips: 0, blobs: 0 },
     drips: { label: 'Paint drips', density: 0.85, particleSize: 1.2, softness: 0.45, scatter: 0.3, irregularity: 0.45, drips: 0.75, blobs: 0.1 },

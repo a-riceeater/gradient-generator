@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#222}canvas{display:block}</style></head><body>
+<script src="../js/engine/color.js"></script><script src="../js/engine/random.js"></script><script src="../js/engine/palette.js"></script><script src="../js/engine/state.js"></script><script src="../js/engine/randomize.js"></script><script src="../js/engine/shaders.js"></script><script src="../js/engine/gl.js"></script><script src="../js/engine/splatter.js"></script><script src="../js/engine/renderer.js"></script>
+<script>
+try {
+const q = new URLSearchParams(location.search);
+const comp = GS.state.normalize(GS.randomize.BUILTIN[+(q.get('preset')||0)].comp);
+const full = new GS.Renderer().renderToCanvas(comp);
+const c = document.createElement('canvas'); c.width = +(q.get('w')||1200); c.height = +(q.get('h')||900);
+c.getContext('2d').drawImage(full, -(+q.get('x')||0), -(+q.get('y')||0));
+document.body.appendChild(c);
+} catch (e) { document.body.innerHTML = '<pre style="color:#f88">' + e.stack + '</pre>'; }
+</script></body></html>

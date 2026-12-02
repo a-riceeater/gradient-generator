@@ -134,10 +134,11 @@
 
   function drawDrips(ctx, sp, g, r, lobe) {
     const R = g.R;
-    const n = Math.max(1, Math.round(sp.drips * 9));
+    const n = Math.max(1, Math.round(1 + sp.drips * 6));
     const c = Math.cos(-g.rot);
     const s = Math.sin(-g.rot);
-    ctx.beginPath();
+    const body = new Path2D();
+    const dots = new Path2D();
     for (let i = 0; i < n; i++) {
       /* Pick a downward world direction, map it back to local space to find the edge. */
       const phi = r.range(0.2, Math.PI - 0.2);
@@ -150,21 +151,22 @@
       const rb = 1 + sp.irregularity * 0.6 * lobe(((th / TAU) % 1 + 1) % 1);
       const t0 = r.range(0.5, 0.78);
       const [x, y] = toWorld(g, sp, lx * t0 * rb * R, ly * t0 * rb * R);
-      const w = R * r.range(0.022, 0.055) * (0.7 + 0.6 * sp.density);
-      const len = R * r.range(0.25, 0.6 + 2.0 * sp.drips);
+      const w = R * r.range(0.04, 0.095) * (0.7 + 0.6 * sp.density);
+      const len = R * r.range(0.3, 0.5 + 1.5 * sp.drips);
       const wob = w * r.range(-0.4, 0.4);
-      const tip = w * 0.62;
-      ctx.moveTo(x - w * 0.5, y);
-      ctx.bezierCurveTo(x - w * 0.45, y + len * 0.4, x - tip * 0.8 + wob, y + len * 0.7, x - tip * 0.75 + wob, y + len);
-      ctx.arc(x + wob, y + len, tip * 0.78, Math.PI, 0, true);
-      ctx.bezierCurveTo(x + tip * 0.8 + wob, y + len * 0.7, x + w * 0.45, y + len * 0.4, x + w * 0.5, y);
-      ctx.closePath();
-      ctx.moveTo(x + w, y);
-      ctx.arc(x, y, w, 0, TAU);
-      ctx.moveTo(x + wob + tip, y + len);
-      ctx.arc(x + wob, y + len, tip, 0, TAU);
+      const tip = w * 0.7;
+      body.moveTo(x - w * 0.5, y);
+      body.bezierCurveTo(x - w * 0.45, y + len * 0.4, x - tip * 0.8 + wob, y + len * 0.7, x - tip * 0.75 + wob, y + len);
+      body.lineTo(x + tip * 0.75 + wob, y + len);
+      body.bezierCurveTo(x + tip * 0.8 + wob, y + len * 0.7, x + w * 0.45, y + len * 0.4, x + w * 0.5, y);
+      body.closePath();
+      dots.moveTo(x + w, y);
+      dots.arc(x, y, w, 0, TAU);
+      dots.moveTo(x + wob + tip, y + len);
+      dots.arc(x + wob, y + len, tip, 0, TAU);
     }
-    ctx.fill();
+    ctx.fill(body);
+    ctx.fill(dots);
   }
 
   /*

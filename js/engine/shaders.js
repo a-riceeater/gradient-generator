@@ -171,7 +171,7 @@ void main() {
   float m = mix(pn, wn, 0.45);
   float sharp = 0.05 + 0.1 * u_soft;
   float stip = smoothstep(m - sharp, m + sharp, cov);
-  float a = clamp(mix(stip, clamp(cov, 0.0, 1.0), 0.18 + 0.3 * u_soft), 0.0, 1.0);
+  float a = clamp(mix(stip, clamp(cov, 0.0, 1.0), 0.1 + 0.26 * u_soft), 0.0, 1.0);
   outColor = vec4(u_color * a, a);
 }`;
 
@@ -202,10 +202,10 @@ float grainN(vec2 px, vec2 off) {
     mat2 r2 = mat2(cos(-a * 1.7), sin(-a * 1.7), -sin(-a * 1.7), cos(-a * 1.7));
     vec2 p1 = r1 * px;
     vec2 p2 = r2 * px;
-    float f1 = pow(vnoise(vec2(p1.x / (45.0 * s), p1.y / (1.4 * s)) + off), 7.0);
-    float f2 = pow(vnoise(vec2(p2.x / (30.0 * s), p2.y / (1.2 * s)) + off + 4.0), 7.0);
+    float f1 = pow(vnoise(vec2(p1.x / (45.0 * s), p1.y / (1.4 * s)) + off), 10.0);
+    float f2 = pow(vnoise(vec2(p2.x / (30.0 * s), p2.y / (1.2 * s)) + off + 4.0), 10.0);
     float fine = sampleCell(px, 1.0 * s, off) + sampleCell(px, 1.0 * s, off + 3.7) - 1.0;
-    return mottle * 1.3 + (f1 + f2) * 1.6 + fine * 0.35;
+    return mottle * 0.6 + (f1 + f2) * 0.55 + fine * 0.3;
   }
   float cell = u_type == 1 ? 2.6 * s : (u_type == 2 ? 1.3 * s : 1.0 * s);
   float n = sampleCell(px, cell, off) + sampleCell(px, cell, off + 11.3) + sampleCell(px, cell, off + 27.1) - 1.5;

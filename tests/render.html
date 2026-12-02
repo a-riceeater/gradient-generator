@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Render check</title>
+<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px;padding:6px}canvas{width:600px;height:auto;display:block}</style>
+</head><body>
+<script src="../js/engine/color.js"></script>
+<script src="../js/engine/random.js"></script>
+<script src="../js/engine/palette.js"></script>
+<script src="../js/engine/state.js"></script>
+<script src="../js/engine/randomize.js"></script>
+<script src="../js/engine/shaders.js"></script>
+<script src="../js/engine/gl.js"></script>
+<script src="../js/engine/splatter.js"></script>
+<script src="../js/engine/renderer.js"></script>
+<script>
+try {
+  const r = new GS.Renderer();
+  const q = new URLSearchParams(location.search);
+  const only = q.get('preset');
+  const scale = +(q.get('scale') || 0.5);
+  GS.randomize.BUILTIN.forEach((p, i) => {
+    if (only != null && +only !== i) return;
+    const comp = GS.state.normalize(p.comp);
+    const c = r.renderToCanvas(comp, null, Math.round(1920 * scale), Math.round(1080 * scale));
+    if (only != null) c.style.width = '1800px';
+    document.body.appendChild(c);
+  });
+} catch (e) { document.body.innerHTML = '<pre style="color:#f88;font-size:20px">' + e.stack + '</pre>'; }
+</script>
+</body></html>
