@@ -44,7 +44,7 @@ Settings, the last session and saved presets are kept in the browser's local sto
 | Right panel | Layers (drag to reorder, eye to hide, lock to keep a layer fixed when randomizing), spray settings for the selected layer, grain and texture |
 
 Locked colors and locked spray layers stay unchanged during randomization and across batch
-variations. Double-click any slider label to reset that value.
+variations. Double-click a slider label to reset it to its default.
 
 ### Keyboard shortcuts
 
