@@ -39,9 +39,9 @@
         const sp = store.selectedSplatter();
         if (!sp) return;
         handled();
-        const step = (e.shiftKey ? 10 : 1) / Math.max(store.comp.canvas.width, store.comp.canvas.height) * 4;
-        const dx = k === 'arrowleft' ? -step : k === 'arrowright' ? step : 0;
-        const dy = k === 'arrowup' ? -step : k === 'arrowdown' ? step : 0;
+        const px = e.shiftKey ? 10 : 1;
+        const dx = (k === 'arrowleft' ? -px : k === 'arrowright' ? px : 0) / store.comp.canvas.width;
+        const dy = (k === 'arrowup' ? -px : k === 'arrowdown' ? px : 0) / store.comp.canvas.height;
         return store.update((c) => {
           const s = c.splatters.find((x) => x.id === sp.id);
           s.x += dx;
