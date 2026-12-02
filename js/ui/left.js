@@ -74,6 +74,9 @@
       } else if (type === 'mesh') {
         sec.appendChild(h('p', { class: 'hint', text: 'Each color is a point on the canvas: drag points to reposition, double-click empty space to add one.' }));
       }
+      sec.appendChild(h('div', { class: 'btn-row' }, [
+        button('Reset gradient', () => GS.app.resetGradient(), { icon: 'reset', cls: 'small', title: 'Restore default gradient settings (keeps type and colors)' }),
+      ]));
       return sec;
     }
 
@@ -341,7 +344,6 @@
       sec.appendChild(this.bind(slider({ label: 'Warp scale', min: 0.3, max: 5, step: 0.05, def: 1.4, get: () => g().warpScale, set: (v) => this.upd((c) => (c.gradient.warpScale = v)) })));
       sec.appendChild(h('div', { class: 'btn-row' }, [
         button('New warp seed', () => this.upd((c) => (c.gradient.warpSeed = GS.random.newSeed()), { immediate: true }), { icon: 'dice', cls: 'small' }),
-        button('Reset gradient', () => GS.app.resetGradient(), { icon: 'reset', cls: 'small', title: 'Reset gradient settings (keeps colors)' }),
       ]));
       return sec;
     }
