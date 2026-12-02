@@ -101,8 +101,8 @@
       if (sp && sp.visible) {
         const g = GS.splatter.geometry(sp, w, h);
         const tr = `translate(${g.cx} ${g.cy}) rotate(${sp.rotation})`;
-        const lw = Math.max(12, (g.R * sp.stretchX) * 1.15);
-        const lh = Math.max(12, (g.R * sp.stretchY) * 1.15);
+        const lw = Math.max(12, g.R * sp.stretchX);
+        const lh = Math.max(12, g.R * sp.stretchY);
         out.push(`<g transform="${tr}">`);
         out.push(`<rect class="h-shadow" x="${-lw}" y="${-lh}" width="${lw * 2}" height="${lh * 2}"/>`);
         out.push(`<rect class="h-box" x="${-lw}" y="${-lh}" width="${lw * 2}" height="${lh * 2}"/>`);
