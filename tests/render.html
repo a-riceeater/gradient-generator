@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><title>Render check</title>
-<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px;padding:6px}canvas{width:600px;height:auto;display:block}</style>
+<style>body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:6px;padding:6px}canvas{width:400px;height:auto;display:block}</style>
 </head><body>
 <script src="../js/engine/color.js"></script>
 <script src="../js/engine/random.js"></script>
@@ -12,11 +12,28 @@
 <script src="../js/engine/splatter.js"></script>
 <script src="../js/engine/renderer.js"></script>
 <script>
+(function () {
 try {
   const r = new GS.Renderer();
   const q = new URLSearchParams(location.search);
   const only = q.get('preset');
   const scale = +(q.get('scale') || 0.5);
+  if (q.get('random')) {
+    const moods = Object.keys(GS.palette.MOODS);
+    const styles = Object.keys(GS.palette.STYLES);
+    const types = ['mesh', 'mesh', 'linear', 'radial'];
+    for (let i = 0; i < +q.get('random'); i++) {
+      const comp = GS.state.normalize(GS.randomize.BUILTIN[i % 2].comp);
+      comp.palette.mood = moods[i % moods.length];
+      comp.palette.style = styles[i % styles.length];
+      comp.gradient.type = types[i % types.length];
+      GS.randomize.randomizeAll(comp, 1000 + i * 77);
+      const c = r.renderToCanvas(comp, null, Math.round(1920 * scale), Math.round(1080 * scale));
+      c.title = comp.palette.mood + ' / ' + comp.palette.style + ' / ' + comp.gradient.type;
+      document.body.appendChild(c);
+    }
+    return;
+  }
   GS.randomize.BUILTIN.forEach((p, i) => {
     if (only != null && +only !== i) return;
     const comp = GS.state.normalize(p.comp);
@@ -25,5 +42,6 @@ try {
     document.body.appendChild(c);
   });
 } catch (e) { document.body.innerHTML = '<pre style="color:#f88;font-size:20px">' + e.stack + '</pre>'; }
+})();
 </script>
 </body></html>

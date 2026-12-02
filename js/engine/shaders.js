@@ -205,13 +205,14 @@ float grainN(vec2 px, vec2 off) {
     float f1 = pow(vnoise(vec2(p1.x / (45.0 * s), p1.y / (1.4 * s)) + off), 10.0);
     float f2 = pow(vnoise(vec2(p2.x / (30.0 * s), p2.y / (1.2 * s)) + off + 4.0), 10.0);
     float fine = sampleCell(px, 1.0 * s, off) + sampleCell(px, 1.0 * s, off + 3.7) - 1.0;
-    return mottle * 0.6 + (f1 + f2) * 0.55 + fine * 0.3;
+    return mottle * 0.6 + (f1 + f2) * 0.55 + fine * 0.3 * clamp(s, 0.2, 1.0);
   }
   float cell = u_type == 1 ? 2.6 * s : (u_type == 2 ? 1.3 * s : 1.0 * s);
   float n = sampleCell(px, cell, off) + sampleCell(px, cell, off + 11.3) + sampleCell(px, cell, off + 27.1) - 1.5;
   n /= 1.5;
   if (u_type == 1) n = 0.75 * n + 0.6 * (vnoise(px / (cell * 5.0) + off + 2.0) - 0.5);
-  return n;
+  /* Grain cells smaller than a pixel would average out in a real downscale. */
+  return n * clamp(cell, 0.2, 1.0);
 }
 float shape(float n) {
   float k = sign(n) * pow(abs(n), mix(1.7, 0.75, u_intensity));
