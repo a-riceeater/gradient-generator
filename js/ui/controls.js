@@ -31,6 +31,10 @@
     return v.toFixed(dec);
   }
   function parseValue(spec, text) {
+    if (spec.parse) {
+      const v = spec.parse(text);
+      return isFinite(v) ? v : null;
+    }
     const n = parseFloat(String(text).replace(/[^0-9.\-]/g, ''));
     if (!isFinite(n)) return null;
     return spec.pct ? n / 100 : n;
